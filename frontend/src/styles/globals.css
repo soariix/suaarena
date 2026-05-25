@@ -1,0 +1,157 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --color-primary: 139 69 19;
+        --color-leather: 92 32 8;
+        --color-secondary: 13 27 42;
+        --color-accent: 192 82 31;
+        --color-red: 140 21 21;
+        --color-cream: 240 228 196;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: #F0E4C4;
+        color: #0D1B2A;
+        font-family: Inter, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background-image:
+            radial-gradient(ellipse at 20% 0%, rgba(92, 32, 8, 0.06) 0%, transparent 60%),
+            radial-gradient(ellipse at 80% 100%, rgba(13, 27, 42, 0.05) 0%, transparent 60%);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: Poppins, system-ui, sans-serif;
+        font-weight: 700;
+    }
+}
+
+@layer components {
+
+    .btn-primary {
+        @apply font-bold px-6 py-3 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed tracking-wide uppercase text-sm;
+        background-color: #C0521F;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #9a4119;
+    }
+
+    .btn-secondary {
+        @apply font-bold px-6 py-3 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 tracking-wide uppercase text-sm;
+        background-color: #8B4513;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5C2008;
+    }
+
+    .btn-outline {
+        @apply border-2 font-bold px-6 py-3 rounded-2xl transition-all duration-200 tracking-wide uppercase text-sm;
+        border-color: #0D1B2A;
+        color: #0D1B2A;
+    }
+
+    .btn-outline:hover {
+        background-color: #0D1B2A;
+        color: white;
+    }
+
+    .card {
+        @apply bg-white rounded-3xl shadow-sm p-6 transition-shadow hover:shadow-md;
+        border: 1px solid #E8D5A8;
+    }
+
+    .input-field {
+        @apply w-full px-4 py-3 rounded-2xl bg-white transition-all;
+        border: 1px solid #E8D5A8;
+        color: #0D1B2A;
+    }
+
+    .input-field::placeholder {
+        color: #9ca3af;
+    }
+
+    .input-field:focus {
+        outline: none;
+        border-color: transparent;
+        box-shadow: 0 0 0 2px #C0521F;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase;
+    }
+
+    .badge-show {
+        @apply badge bg-purple-900/15 text-purple-800 border border-purple-200;
+    }
+
+    .badge-vaquejada {
+        @apply badge;
+        background-color: rgba(140, 21, 21, 0.1);
+        color: #8C1515;
+        border: 1px solid rgba(140, 21, 21, 0.2);
+    }
+
+    .badge-festival {
+        @apply badge bg-emerald-900/10 text-emerald-800 border border-emerald-200;
+    }
+
+    .ticket-card {
+        @apply relative overflow-hidden rounded-3xl p-6 text-white;
+        background: linear-gradient(135deg, #5C2008 0%, #8B4513 50%, #6B3010 100%);
+        box-shadow: 0 8px 32px rgba(92, 32, 8, 0.35);
+    }
+
+    .ticket-card::before {
+        content: '';
+        @apply absolute top-1/2 -left-4 w-8 h-8 rounded-full -translate-y-1/2;
+        background: #F0E4C4;
+    }
+
+    .ticket-card::after {
+        content: '';
+        @apply absolute top-1/2 -right-4 w-8 h-8 rounded-full -translate-y-1/2;
+        background: #F0E4C4;
+    }
+
+    .ticket-divider {
+        border-top: 2px dashed rgba(255, 255, 255, 0.25);
+        margin: 1rem 0;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #8B4513;
+    border-radius: 9999px;
+}
+
+.leaflet-container {
+    @apply rounded-3xl;
+}
