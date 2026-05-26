@@ -12,7 +12,7 @@ export default function OrganizerLayout() {
           <h2 className="text-xl font-display font-bold">
             Sua<span className="text-brand-orange">Arena</span>
           </h2>
-          <p className="text-white/60 text-sm mt-1">Painel do Organizador</p>
+          <p className="text-white/60 text-sm mt-1">Painel do Produtor</p>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           <NavLink to="/organizer" end className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors ${isActive ? 'bg-brand-orange text-white' : 'text-white/70 hover:bg-white/10'}`}>

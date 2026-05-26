@@ -38,7 +38,7 @@ export default function OrderSuccessPage() {
         </div>
         <div className="flex justify-between border-t border-gray-100 pt-4">
           <span className="font-semibold text-brand-navy">Total</span>
-          <span className="font-bold text-brand-orange text-lg">R$ {order.totalAmount.toFixed(2)}</span>
+          <span className="font-bold text-brand-orange text-lg">R$ {Number(order.total).toFixed(2)}</span>
         </div>
 
         {order.paymentMethod === 'pix' && order.pixCode && (

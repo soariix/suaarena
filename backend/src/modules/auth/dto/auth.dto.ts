@@ -1,4 +1,5 @@
 import { IsEmail, IsString, MinLength, IsOptional, IsIn } from 'class-validator'
+import { UserRole } from '../../../entities/user.entity'
 
 export class RegisterDto {
   @IsString()
@@ -20,8 +21,8 @@ export class RegisterDto {
   cpf?: string
 
   @IsOptional()
-  @IsIn(['user', 'organizer'])
-  role?: 'user' | 'organizer'
+  @IsIn([UserRole.USER, UserRole.ORGANIZER])
+  role?: UserRole
 }
 
 export class LoginDto {

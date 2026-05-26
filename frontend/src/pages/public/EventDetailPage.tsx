@@ -1,9 +1,9 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Calendar, MapPin, Users, Heart, Share2, Music, ShoppingCart, AlertCircle, Check, Copy } from 'lucide-react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { eventsService } from '@/services/events.service'
 import { useAuthStore } from '@/stores/authStore'
 import BatchSelector from '@/components/tickets/BatchSelector'
@@ -23,13 +23,21 @@ const TYPE_THEME: Record<string, { gradient: string; accent: string; bg: string 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { isAuthenticated } = useAuthStore()
+  const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
 
-  const { data: event, isLoading } = useQuery({
+  const { data: event, isLoading, isError } = useQuery({
     queryKey: ['event', id],
     queryFn: () => eventsService.getById(id!),
     enabled: !!id,
+    retry: false,
   })
+
+  useEffect(() => {
+    if (!isLoading && (isError || (!event && id?.startsWith('mock-')))) {
+      navigate('/events', { replace: true })
+    }
+  }, [isLoading, isError, event, id, navigate])
 
   const handleShare = async () => {
     const url = window.location.href
@@ -59,12 +67,7 @@ export default function EventDetailPage() {
     )
   }
 
-  if (!event) return (
-    <div className="max-w-5xl mx-auto px-4 py-24 text-center">
-      <AlertCircle size={48} className="mx-auto text-gray-300 mb-4" />
-      <h2 className="text-xl font-semibold text-gray-500">Evento não encontrado</h2>
-    </div>
-  )
+  if (!event) return null
 
   const theme = TYPE_THEME[event.type] ?? TYPE_THEME.vaquejada
 

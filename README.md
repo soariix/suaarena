@@ -1,10 +1,8 @@
-# SuaArena
+# ArenaPass — SuaArena
 
-Plataforma completa de venda de ingressos e gestão de eventos ao vivo. Desenvolvida com arquitetura monorepo, o sistema oferece experiências distintas para usuários, organizadores e porteiros (gatekeeper).
+> Plataforma completa de venda de ingressos e gestão de eventos ao vivo, com foco em cultura nordestina: forró, vaquejada, rodeio, festivais e muito mais.
 
-## Visão Geral
-
-SuaArena permite que organizadores criem e gerenciem eventos (shows, vaquejadas, festivais), configurem lotes de ingressos, acompanhem vendas via dashboard e se comuniquem com o público. Usuários podem comprar ingressos, favoritar eventos e acompanhar artistas. Porteiros realizam check-in por QR Code diretamente no celular.
+Desenvolvida em arquitetura monorepo, a plataforma oferece experiências distintas para três perfis: **usuários** (compra e acompanhamento de ingressos), **produtores de eventos** (criação, gestão e dashboard) e **porteiros** (check-in por QR Code).
 
 ---
 
@@ -15,27 +13,27 @@ SuaArena permite que organizadores criem e gerenciem eventos (shows, vaquejadas,
 - **TypeORM** — ORM com suporte a PostgreSQL
 - **PostgreSQL 16** — banco de dados relacional
 - **Passport + JWT** — autenticação com access token e refresh token
-- **Swagger** — documentação automática da API (`/api/docs`)
-- **Nodemailer** — envio de e-mails (confirmação, recuperação de senha)
+- **Swagger** — documentação automática da API em `/api/docs`
+- **Nodemailer** — envio de e-mails transacionais (confirmação, recuperação de senha)
 - **QRCode** — geração de QR Codes para ingressos
 - **@nestjs/throttler** — rate limiting
-- **@nestjs/schedule** — tarefas agendadas
+- **@nestjs/schedule** — tarefas agendadas (expiração de lotes, etc.)
 
 ### Frontend
 - **React 18** com **TypeScript**
-- **Vite** — bundler
-- **Tailwind CSS** — estilização utility-first
-- **React Router v6** — roteamento
-- **Zustand** — gerenciamento de estado global (auth)
-- **TanStack Query** — cache e sincronização de dados
-- **React Hook Form + Zod** — formulários com validação
-- **Leaflet / React Leaflet** — mapas interativos
-- **qrcode.react + html5-qrcode** — geração e leitura de QR Codes
+- **Vite** — bundler e servidor de desenvolvimento
+- **Tailwind CSS** — estilização utility-first com design system próprio
+- **React Router v6** — roteamento com layouts por perfil
+- **Zustand** — estado global de autenticação
+- **TanStack Query (React Query)** — cache, sincronização e loading states
+- **React Hook Form + Zod** — formulários com validação tipada
+- **Day.js** — formatação de datas
 - **Lucide React** — ícones
+- **qrcode.react + html5-qrcode** — geração e leitura de QR Codes
 
 ### Infraestrutura
 - **Docker + Docker Compose** — containerização completa
-- **Nginx** — servindo o frontend em produção
+- **Nginx** — servindo o frontend em produção com proxy reverso
 
 ---
 
@@ -44,19 +42,20 @@ SuaArena permite que organizadores criem e gerenciem eventos (shows, vaquejadas,
 ```
 arenapass/
 ├── docker-compose.yml
-├── package.json           # Monorepo root (npm workspaces)
-├── backend/               # API NestJS
+├── package.json              # Monorepo root (npm workspaces)
+├── backend/                  # API NestJS
 │   └── src/
-│       ├── entities/      # Entidades TypeORM
-│       ├── modules/       # Módulos por domínio
-│       └── database/      # Seed de dados
-└── frontend/              # SPA React
+│       ├── entities/         # Entidades TypeORM (User, Event, Order, Ticket…)
+│       ├── modules/          # Módulos por domínio
+│       └── database/         # Seed de dados
+└── frontend/                 # SPA React
     └── src/
-        ├── pages/         # Páginas por perfil de usuário
-        ├── components/    # Componentes reutilizáveis
-        ├── services/      # Chamadas à API
-        ├── stores/        # Estado global (Zustand)
-        └── layouts/       # Layouts por perfil
+        ├── pages/            # Páginas organizadas por perfil (public, user, organizer, gatekeeper)
+        ├── components/       # Componentes reutilizáveis (EventCard, BatchSelector…)
+        ├── services/         # Chamadas à API REST
+        ├── stores/           # Estado global (Zustand)
+        ├── layouts/          # Layouts por perfil de usuário
+        └── types/            # Tipos TypeScript globais
 ```
 
 ---
@@ -66,28 +65,38 @@ arenapass/
 | Módulo | Descrição |
 |---|---|
 | `auth` | Login, registro, refresh token, recuperação de senha |
-| `users` | Gestão de usuários e perfis |
-| `events` | CRUD de eventos, publicação, filtros |
-| `tickets` | Emissão, transferência e status de ingressos |
-| `ticket-batches` | Lotes de ingressos com preço e quantidade |
-| `orders` | Pedidos de compra |
+| `users` | Gestão de perfis de usuário |
+| `events` | CRUD de eventos, publicação e filtros por categoria/cidade |
+| `tickets` | Emissão, transferência e status de ingressos (com QR Code) |
+| `ticket-batches` | Lotes de ingressos com preço, quantidade e vigência |
+| `orders` | Criação e gestão de pedidos de compra |
 | `artists` | Cadastro e associação de artistas a eventos |
 | `social` | Favoritos e seguir artistas |
-| `checkin` | Validação de ingressos por QR Code |
-| `dashboard` | Métricas e relatórios para organizadores |
+| `checkin` | Validação de ingressos por QR Code (porteiros) |
+| `dashboard` | Métricas, vendas e relatórios para produtores |
 | `notifications` | Notificações para usuários |
-| `mail` | Envio de e-mails transacionais |
+| `mail` | Envio de e-mails (confirmação de compra, boas-vindas) |
 
 ---
 
 ## Perfis de Usuário
 
-| Role | Acesso |
+| Role | Descrição |
 |---|---|
-| `user` | Compra de ingressos, favoritos, histórico |
-| `organizer` | Criação de eventos, lotes, dashboard, artistas |
-| `gatekeeper` | Check-in de ingressos por QR Code |
+| `user` | Compra ingressos, acompanha pedidos, favorita eventos |
+| `organizer` | Cria eventos, configura lotes, acessa dashboard e artistas |
+| `gatekeeper` | Realiza check-in de ingressos via QR Code |
 | `admin` | Acesso administrativo geral |
+
+---
+
+## Fluxo de Compra
+
+1. Usuário navega pelos eventos na homepage ou filtra por categoria
+2. Seleciona um evento e escolhe o lote desejado
+3. Define a quantidade de ingressos e conclui a compra
+4. Recebe a confirmação com o QR Code do ingresso por e-mail
+5. Na entrada do evento, o porteiro escaneia o QR Code para check-in
 
 ---
 
@@ -103,7 +112,7 @@ arenapass/
 ### Com Docker (recomendado)
 
 ```bash
-# Suba todos os serviços (banco, API e frontend)
+# Sobe banco de dados, API e frontend de uma vez
 docker-compose up --build
 ```
 
@@ -115,33 +124,26 @@ docker-compose up --build
 
 ### Desenvolvimento Local
 
-1. **Instale as dependências:**
-   ```bash
-   npm install
-   ```
+```bash
+# 1. Instale as dependências do monorepo
+npm install
 
-2. **Configure as variáveis de ambiente:**
-   ```bash
-   cp backend/.env.example backend/.env
-   # edite backend/.env com suas credenciais
-   ```
+# 2. Configure as variáveis de ambiente
+cp backend/.env.example backend/.env
+# edite backend/.env com suas credenciais
 
-3. **Suba apenas o banco de dados:**
-   ```bash
-   docker-compose up postgres -d
-   ```
+# 3. Suba apenas o banco de dados
+docker-compose up postgres -d
 
-4. **Inicie o projeto em modo desenvolvimento:**
-   ```bash
-   npm run dev
-   ```
-   Isso inicia o backend e o frontend simultaneamente com hot-reload.
+# 4. Inicie backend + frontend com hot-reload
+npm run dev
+```
 
 ---
 
 ## Variáveis de Ambiente
 
-Crie um arquivo `.env` na pasta `backend/` com as seguintes variáveis:
+Crie `backend/.env` com:
 
 ```env
 NODE_ENV=development
@@ -158,7 +160,7 @@ DB_DATABASE=suaarena
 JWT_SECRET=seu_secret_aqui
 JWT_REFRESH_SECRET=seu_refresh_secret_aqui
 
-# E-mail (opcional para desenvolvimento)
+# E-mail (opcional em desenvolvimento)
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
 MAIL_USER=user@example.com
@@ -169,21 +171,20 @@ MAIL_PASS=senha
 
 ## Scripts Disponíveis
 
-Na raiz do monorepo:
-
 ```bash
-npm run dev          # Inicia backend + frontend em desenvolvimento
-npm run dev:backend  # Apenas o backend (watch mode)
-npm run dev:frontend # Apenas o frontend (Vite)
-npm run build        # Build de produção (backend + frontend)
-npm run test         # Testes do backend
+# Na raiz do monorepo
+npm run dev           # Backend + frontend em paralelo (hot-reload)
+npm run dev:backend   # Apenas o backend (watch mode)
+npm run dev:frontend  # Apenas o frontend (Vite)
+npm run build         # Build de produção
+npm run test          # Testes do backend
 ```
 
 ---
 
 ## Documentação da API
 
-Com o servidor rodando, acesse a documentação interativa gerada pelo Swagger em:
+Com o servidor rodando, acesse o Swagger em:
 
 ```
 http://localhost:3001/api/docs

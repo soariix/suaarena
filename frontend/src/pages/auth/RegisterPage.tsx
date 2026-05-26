@@ -9,11 +9,28 @@ import { Loader2, Ticket, Megaphone } from 'lucide-react'
 import { authService } from '@/services/auth.service'
 import { useAuthStore } from '@/stores/authStore'
 
+function maskPhone(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 11)
+  if (!d) return ''
+  if (d.length <= 2) return `(${d}`
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+}
+
+function maskCPF(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 11)
+  if (d.length <= 3) return d
+  if (d.length <= 6) return `${d.slice(0, 3)}.${d.slice(3)}`
+  if (d.length <= 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`
+}
+
 const schema = z.object({
   name: z.string().min(3, 'Nome muito curto'),
   email: z.string().email('Email inválido'),
   phone: z.string().optional(),
-  cpf: z.string().length(11, 'CPF deve ter 11 dígitos').optional().or(z.literal('')),
+  cpf: z.string().optional().refine(v => !v || v.replace(/\D/g, '').length === 11, 'CPF deve ter 11 dígitos'),
   password: z.string().min(6, 'Mínimo 6 caracteres'),
   confirmPassword: z.string(),
 }).refine((d) => d.password === d.confirmPassword, {
@@ -32,12 +49,15 @@ export default function RegisterPage() {
     resolver: zodResolver(schema),
   })
 
+  const phoneField = register('phone')
+  const cpfField   = register('cpf')
+
   const { mutate, isPending } = useMutation({
     mutationFn: (d: FormData) =>
-      authService.register({ name: d.name, email: d.email, phone: d.phone, cpf: d.cpf || undefined, password: d.password, role }),
+      authService.register({ name: d.name, email: d.email, phone: d.phone, cpf: d.cpf ? d.cpf.replace(/\D/g, '') : undefined, password: d.password, role }),
     onSuccess: (data) => {
       setAuth(data.user, data.accessToken, data.refreshToken)
-      toast.success('Conta criada! Bem-vindo à festa! 🤠')
+      toast.success('Conta criada com sucesso! Seja bem-vindo!')
       navigate(role === 'organizer' ? '/organizer' : '/')
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || 'Erro ao criar conta'),
@@ -64,7 +84,7 @@ export default function RegisterPage() {
           style={role === 'organizer'
             ? { backgroundColor: '#C0521F', color: 'white' }
             : { backgroundColor: 'white', color: '#C0521F' }}>
-          <Megaphone size={15} /> Organizador
+          <Megaphone size={15} /> Produtor de Eventos
         </button>
       </div>
 
@@ -91,12 +111,25 @@ export default function RegisterPage() {
 
         <div>
           <label className="block text-sm font-medium mb-1.5" style={{ color: '#0D1B2A' }}>Telefone</label>
-          <input type="tel" {...register('phone')} className="input-field" placeholder="(85) 99999-9999" />
+          <input
+            type="tel"
+            {...phoneField}
+            onChange={(e) => { e.target.value = maskPhone(e.target.value); phoneField.onChange(e) }}
+            placeholder="(85) 99999-9999"
+            className="input-field"
+          />
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1.5" style={{ color: '#0D1B2A' }}>CPF</label>
-          <input type="text" {...register('cpf')} className="input-field" placeholder="00000000000" maxLength={11} />
+          <input
+            type="text"
+            {...cpfField}
+            onChange={(e) => { e.target.value = maskCPF(e.target.value); cpfField.onChange(e) }}
+            placeholder="000.000.000-00"
+            maxLength={14}
+            className="input-field"
+          />
           {errors.cpf && <p className="text-red-500 text-xs mt-1">{errors.cpf.message}</p>}
         </div>
 
@@ -116,7 +149,7 @@ export default function RegisterPage() {
       <button type="submit" disabled={isPending} className="btn-primary w-full flex items-center justify-center gap-2">
         {isPending
           ? <><Loader2 size={16} className="animate-spin" /> Criando conta...</>
-          : role === 'organizer' ? '🎪 Criar conta de Organizador' : '🎟️ Criar minha conta'}
+          : role === 'organizer' ? 'Criar conta de Produtor' : 'Criar minha conta'}
       </button>
 
       <p className="text-center text-sm text-gray-500">

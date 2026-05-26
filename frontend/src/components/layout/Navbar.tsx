@@ -37,6 +37,9 @@ export default function Navbar() {
             <NavLink to="/map" className={({ isActive }) => `flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold tracking-wide transition-colors ${isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
               <MapPin size={15} /> Mapa
             </NavLink>
+            <NavLink to="/register" className={({ isActive }) => `px-4 py-2 rounded-xl text-sm font-semibold tracking-wide transition-colors ${isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}>
+              Produtor de Eventos
+            </NavLink>
           </nav>
 
           {/* Desktop Actions */}
@@ -66,7 +69,7 @@ export default function Navbar() {
                       </Link>
                       {(user?.role === 'organizer' || user?.role === 'admin') && (
                         <Link to="/organizer" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-brand-navy hover:bg-gray-50">
-                          <LayoutDashboard size={16} /> Painel Organizador
+                          <LayoutDashboard size={16} /> Painel do Produtor
                         </Link>
                       )}
                       <hr className="my-1 border-gray-100" />

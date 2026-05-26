@@ -91,7 +91,7 @@ export interface Order {
   eventId: string
   event?: Event
   tickets?: Ticket[]
-  totalAmount: number
+  total: number
   status: OrderStatus
   paymentMethod: PaymentMethod
   pixQrCode?: string

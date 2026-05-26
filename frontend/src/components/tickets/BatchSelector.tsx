@@ -40,7 +40,7 @@ export default function BatchSelector({ batches, eventId }: Props) {
   }
 
   const remaining = selectedBatch ? selectedBatch.quantity - selectedBatch.sold : 0
-  const total = selectedBatch ? selectedBatch.price * quantity : 0
+  const total = selectedBatch ? Number(selectedBatch.price) * quantity : 0
 
   return (
     <div className="card space-y-4">
@@ -71,7 +71,7 @@ export default function BatchSelector({ batches, eventId }: Props) {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-brand-orange">R$ {batch.price.toFixed(2)}</p>
+                  <p className="font-bold text-brand-orange">R$ {Number(batch.price).toFixed(2)}</p>
                   {pct > 70 && isActive && (
                     <p className="text-xs text-red-500 flex items-center gap-0.5 justify-end">
                       <TrendingUp size={10} /> Quase esgotando
