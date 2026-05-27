@@ -1,4 +1,4 @@
-# ArenaPass — SuaArena
+# SuaArena
 
 > Plataforma completa de venda de ingressos e gestão de eventos ao vivo, com foco em cultura nordestina: forró, vaquejada, rodeio, festivais e muito mais.
 
